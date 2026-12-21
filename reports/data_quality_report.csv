@@ -1,0 +1,50 @@
+section,metric,value,pct
+rows,raw rows,340249.0,
+rows,unique order IDs,336547.0,98.912
+duplicates,excess rows removed,3702.0,1.088
+duplicates,fully identical excess rows,1133.0,0.333
+duplicates,rows in duplicate groups,7404.0,2.176
+duplicates,duplicate groups,3702.0,
+duplicates,groups disagreeing on customer_id,0.0,
+duplicates,groups disagreeing on store_id,0.0,
+duplicates,groups disagreeing on status,0.0,
+duplicates,groups disagreeing on gmv,0.0,
+duplicates,groups disagreeing on discount,0.0,
+duplicates,groups disagreeing on delivery_fee,0.0,
+duplicates,groups disagreeing on created_ist,0.0,
+duplicates,groups disagreeing on city,0.0,
+test,test rows (raw),917.0,0.27
+test,test unique orders removed,900.0,0.267
+status (raw),DELIVERED,321328.0,94.439
+status (raw),REFUNDED,10128.0,2.977
+status (raw),CANCELLED,8793.0,2.584
+refunds,clean refund rows,10005.0,
+refunds,refunded amount INR,3374553.45,
+refunds,unlinked to a delivered order,0.0,0.0
+time,UTC rows (ending Z),102224.0,30.044
+time,naive IST rows,238025.0,69.956
+time,unparseable,0.0,0.0
+raw city spelling,Bengaluru -> Bengaluru,80300.0,23.6
+raw city spelling,Mumbai -> Mumbai,72839.0,21.408
+raw city spelling,Gurugram -> Gurugram,42640.0,12.532
+raw city spelling,Hyderabad -> Hyderabad,42111.0,12.377
+raw city spelling,Bombay -> Mumbai,15687.0,4.61
+raw city spelling,mumbai -> Mumbai,15577.0,4.578
+raw city spelling,bengaluru  -> Bengaluru,11624.0,3.416
+raw city spelling,Bangalore -> Bengaluru,11578.0,3.403
+raw city spelling,BLR -> Bengaluru,11501.0,3.38
+raw city spelling,Gurgaon -> Gurugram,9228.0,2.712
+raw city spelling,gurugram -> Gurugram,9088.0,2.671
+raw city spelling,hyderabad  -> Hyderabad,9041.0,2.657
+raw city spelling,Hyd -> Hyderabad,9035.0,2.655
+missing,promo_code,280899.0,82.557
+missing,delivered_minutes,18921.0,5.561
+missing,delivered_minutes among clean delivered,0.0,0.0
+foreign keys,unmatched customer_id (non-test),0.0,0.0
+foreign keys,unmatched store_id (non-test),0.0,0.0
+foreign keys,unmatched rider_id (non-test),0.0,0.0
+foreign keys,clean orders without experiment group,0.0,0.0
+suspicious,delivered with GMV <= 0,0.0,0.0
+suspicious,discount > GMV,0.0,0.0
+store nights,total,896.0,
+store nights,zero-order,0.0,0.0

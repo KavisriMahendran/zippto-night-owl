@@ -1,0 +1,3 @@
+experiment_group,night_aov,avg_delivery_fee,refund_rate_pct,variable_cm_per_night_order
+control,474.54272205460296,25.0,2.7349088987844814,61.98528149238354
+free_delivery,475.5359407134696,0.0,2.7048453422366214,37.25838391519614

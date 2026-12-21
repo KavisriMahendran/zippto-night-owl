@@ -1,0 +1,10 @@
+data/raw/*
+data/cleaned/
+data/processed/
+outputs/
+reports/duplicate_audit.csv
+__pycache__/
+.pytest_cache/
+.venv/
+*.db
+!data/raw/.gitkeep

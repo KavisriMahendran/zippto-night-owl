@@ -1,0 +1,30 @@
+question,business_question,answer,sql,interpretation
+1,Delivered orders after cleaning (16 weeks),delivered_orders=316981,SELECT COUNT(*) AS delivered_orders FROM orders;,"Cleaned, delivered, non-test orders."
+2,"Net GMV (GMV - refunds) by city since launch, ranked","rank=1, city=Bengaluru, net_gmv=32123771.74; rank=2, city=Mumbai, net_gmv=29164027.49; rank=3, city=Gurugram, net_gmv=17017372.66; rank=4, city=Hyderabad, net_gmv=16815852.52","SELECT RANK() OVER (ORDER BY SUM(gmv-refund_amount) DESC) AS rank, city,
+       ROUND(SUM(gmv-refund_amount),2) AS net_gmv
+FROM since_launch_orders GROUP BY city ORDER BY rank;",Refunds attributed to the original order's city and date.
+3,Night share of orders since launch (%),night_share_pct=16.89,"SELECT ROUND(100.0*AVG(is_night),2) AS night_share_pct FROM since_launch_orders;",Delivered orders only.
+4,"Average order value (GMV), night vs day, since launch","period=night, aov=475.08; period=day, aov=575.3","SELECT CASE is_night WHEN 1 THEN 'night' ELSE 'day' END AS period, ROUND(AVG(gmv),2) AS aov
+FROM since_launch_orders GROUP BY is_night ORDER BY is_night DESC;",Simple mean of GMV before discount.
+5,"On-time %, night vs day, since launch","period=night, on_time_pct=80.31; period=day, on_time_pct=66.58","SELECT CASE is_night WHEN 1 THEN 'night' ELSE 'day' END AS period,
+       ROUND(100.0*AVG(delivered_minutes <= promised_minutes),2) AS on_time_pct
+FROM since_launch_orders WHERE delivered_minutes IS NOT NULL GROUP BY is_night ORDER BY is_night DESC;",Delivered within promised minutes.
+6,"Contribution margin per order, night (incl. all store-nights) vs day","period=night, cm_per_order=-21.52; period=day, cm_per_order=97.17","SELECT 'night' AS period, ROUND((SUM(variable_cm) - (SELECT SUM(store_cost) FROM store_night_costs))/COUNT(*),2) AS cm_per_order
+FROM since_launch_orders WHERE is_night=1
+UNION ALL SELECT 'day', ROUND(AVG(variable_cm),2) FROM since_launch_orders WHERE is_night=0;","Night carries every store-night, including empty ones; day carries no store cost."
+7,City contribution per night order (most negative first),"city=Hyderabad, cm_per_night_order=-52.14; city=Gurugram, cm_per_night_order=-50.65; city=Mumbai, cm_per_night_order=-9.41; city=Bengaluru, cm_per_night_order=-1.77","WITH o AS (SELECT city, SUM(variable_cm) v, COUNT(*) n FROM since_launch_orders WHERE is_night=1 GROUP BY city),
+     s AS (SELECT city, SUM(store_cost) c FROM store_night_costs GROUP BY city)
+SELECT o.city, ROUND((v-c)/n,2) AS cm_per_night_order FROM o JOIN s USING(city) ORDER BY 2;",First row is the worst city.
+8,Night repeat rate (%),"night_repeat_pct=85.72, night_customers=8968, repeaters=7687","SELECT ROUND(100.0*AVG(n>=2),2) AS night_repeat_pct, COUNT(*) AS night_customers, SUM(n>=2) AS repeaters
+FROM (SELECT customer_id, COUNT(*) n FROM since_launch_orders WHERE is_night=1 GROUP BY customer_id);",Among night customers since launch.
+9,Refunded GMV as % of GMV (refunds attributed to the original order),"period=night, refund_rate_pct=2.719; period=day, refund_rate_pct=1.81","SELECT CASE is_night WHEN 1 THEN 'night' ELSE 'day' END AS period,
+       ROUND(100.0*SUM(refund_amount)/SUM(gmv),3) AS refund_rate_pct
+FROM since_launch_orders GROUP BY is_night ORDER BY is_night DESC;",Denominator is delivered GMV.
+10,Duplicate order rows removed,duplicate_rows_removed=3702,SELECT COUNT(*) - COUNT(DISTINCT order_id) AS duplicate_rows_removed FROM raw_orders;,Excess rows over unique order IDs (all statuses).
+11,Raw rows stamped in UTC,utc_rows=102224,SELECT COUNT(*) AS utc_rows FROM raw_orders WHERE created_at LIKE '%Z';,legacy_pos rows ending in Z.
+12,Night orders per assigned user since launch and lift,"free_delivery=0.7467, control=0.6501, lift_pct=14.85","WITH a AS (SELECT experiment_group g, COUNT(*) users FROM experiment_assignment GROUP BY 1),
+     n AS (SELECT experiment_group g, COUNT(*) orders FROM since_launch_orders WHERE is_night=1 GROUP BY 1),
+     x AS (SELECT g, users, orders, 1.0*orders/users AS per_user FROM a JOIN n USING(g))
+SELECT ROUND(f.per_user,4) AS free_delivery, ROUND(c.per_user,4) AS control,
+       ROUND(100.0*(f.per_user/c.per_user-1),2) AS lift_pct
+FROM x f, x c WHERE f.g='free_delivery' AND c.g='control';",Denominator is all assigned customers.
